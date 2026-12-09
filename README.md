@@ -1,6 +1,6 @@
 # Private Finance Assistant
 
-Ask "Can I afford it?" about your own finances. A Monte Carlo cash flow forecast does the math, and an open-source language model on [AkashML](https://akashml.com) explains the answer in plain English. The app is deployed on [Akash Network](https://akash.network) through Akash Console.
+I rented compute on [Akash Network](https://akash.network) to run my personal finance app. Users ask "Can I afford it?" in plain English. A language model on [AkashML](https://akashml.com) is built in to read the question and pull out the amount, item, and month, with a rule-based parser as a fallback, which is what the demo uses. The app then forecasts the user's cash flow with a regression model and a 3,000-path Monte Carlo simulation, and reports the chance their balance stays above their emergency floor. The model only explains those results in plain English and never does the math. The live version uses sample data or an uploaded CSV. I also built a Plaid integration, tested in Plaid's sandbox, so users can connect their bank directly.
 
 ## How it works
 
