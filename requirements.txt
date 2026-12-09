@@ -1,0 +1,6 @@
+streamlit==1.68.0
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+openai>=1.50
+altair>=5.0
