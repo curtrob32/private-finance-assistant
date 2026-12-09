@@ -15,6 +15,7 @@ import streamlit as st
 
 import finance as f
 import llm
+import plaid_bank
 
 st.set_page_config(page_title="Private Finance Assistant", page_icon="💵", layout="wide")
 
@@ -29,7 +30,24 @@ def load(data_bytes):
 st.sidebar.header("Your profile")
 upload = st.sidebar.file_uploader("Transactions CSV (date, description, category, amount)",
                                   type="csv")
-if upload is None:
+if plaid_bank.available():
+    if st.sidebar.button("Connect a test bank (Plaid Sandbox)"):
+        try:
+            with st.spinner("Connecting to Plaid Sandbox..."):
+                bank_bytes = plaid_bank.fetch_sandbox_csv()
+                f.Forecaster.fit(load(bank_bytes))  # make sure the forecast can use it
+                st.session_state["bank_bytes"] = bank_bytes
+        except Exception as e:
+            st.sidebar.error(f"Bank connection failed: {e}")
+    if "bank_bytes" in st.session_state and st.sidebar.button("Disconnect bank"):
+        del st.session_state["bank_bytes"]
+
+if upload is None and "bank_bytes" in st.session_state:
+    st.sidebar.caption("Using a Plaid Sandbox test bank (not a real account). Test banks only have "
+                       "30 days of transactions, so earlier months assume spending is normally "
+                       f"distributed around that month (±{plaid_bank.SPEND_SD:.0%}).")
+    data_bytes = st.session_state["bank_bytes"]
+elif upload is None:
     st.sidebar.caption("Using sample data for a fictional recent graduate.")
     if not os.path.exists("sample_transactions.csv"):
         subprocess.run([sys.executable, "make_sample_data.py"], check=True)
