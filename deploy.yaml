@@ -1,0 +1,47 @@
+---
+version: "2.0"
+
+services:
+  app:
+    image: python:3.11
+    command:
+      - "bash"
+      - "-c"
+    args:
+      - >-
+        git clone --depth 1 https://github.com/curtrob32/private-finance-assistant.git /app &&
+        cd /app &&
+        pip install --no-cache-dir -r requirements.txt &&
+        streamlit run app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+    env:
+      # Paste your AkashML key here in Akash Console before deploying (leave blank to run without it)
+      - AKASHML_API_KEY=
+      - AKASHML_MODEL=deepseek-ai/DeepSeek-V3.1
+    expose:
+      - port: 8501
+        as: 80
+        to:
+          - global: true
+
+profiles:
+  compute:
+    app:
+      resources:
+        cpu:
+          units: 1
+        memory:
+          size: 2Gi
+        storage:
+          size: 4Gi
+  placement:
+    akash:
+      pricing:
+        app:
+          denom: uact
+          amount: 1000
+
+deployment:
+  app:
+    akash:
+      profile: app
+      count: 1
